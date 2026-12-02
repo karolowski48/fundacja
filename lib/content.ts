@@ -4,7 +4,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
-import { marked } from "marked";
+import { Marked, marked } from "marked";
 import { nbsp } from "@/lib/typography";
 import settingsJson from "@/content/settings.json";
 import homeJson from "@/content/home.json";
@@ -27,7 +27,7 @@ import teamFixture from "@/tests/fixtures/team.json";
 const useFixtures = process.env.CONTENT_FIXTURES === "1";
 
 /**
- * Sample cards (volunteers, animals, partners, statute) shown while the real list is still empty -
+ * Sample cards (volunteers, animals, partners) shown while the real list is still empty -
  * the owner asked for them on 18.11.2026 to see the layouts filled in. Every sample carries a visible
  * "Przykład" badge and is left out of JSON-LD and llms.txt. They disappear by themselves once real data
  * exists; before launch set settings.json → showPlaceholders: false (CLAUDE.md §14).
@@ -132,8 +132,6 @@ export type SiteDocument = {
   label: string;
   /** "PDF, 240 KB" */
   details: string;
-  /** The sample PDF from content/placeholders.json (kept out of llms.txt) */
-  placeholder?: boolean;
 };
 
 function fileSizeLabel(bytes: number): string {
@@ -142,18 +140,14 @@ function fileSizeLabel(bytes: number): string {
 
 /** Statute PDF from settings.documents.statutePdf (a file in public/dokumenty/). Empty → null, nothing is shown. */
 export function getStatute(): SiteDocument | null {
-  const real = useFixtures ? "/dokumenty/statut-testowy.pdf" : settings.documents.statutePdf.trim();
-  const placeholder = !real && placeholdersOn;
-  const href = real || (placeholder ? placeholdersJson.statutePdf : "");
+  const href = useFixtures ? "/dokumenty/statut-testowy.pdf" : settings.documents.statutePdf.trim();
   if (!href) return null;
   const file = useFixtures ? path.join(process.cwd(), "tests", "fixtures", "statut-testowy.pdf") : path.join(process.cwd(), "public", href.replace(/^\//, ""));
   if (!href.startsWith("/") || !fs.existsSync(file)) {
     throw new Error(`content/settings.json: documents.statutePdf "${href}" - file not found in public/ (expected e.g. "/dokumenty/statut.pdf").`);
   }
   const details = `PDF, ${fileSizeLabel(fs.statSync(file).size)}`;
-  return placeholder
-    ? { href, label: `Statut fundacji (przykład, ${details})`, details, placeholder }
-    : { href, label: `Statut fundacji (${details})`, details };
+  return { href, label: `Statut fundacji (${details})`, details };
 }
 
 function requireString(data: Record<string, unknown>, key: string, file: string): string {
@@ -206,6 +200,27 @@ export function getStories(): Story[] {
 
 export type Page = { title: string; description: string; updated: string; draft: boolean; html: string };
 
+/** "Pliki cookie i pamięć przeglądarki" → "pliki-cookie-i-pamiec-przegladarki" (heading anchors) */
+function slugify(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/ł/g, "l")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/<[^>]+>/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+// Legal pages: every heading gets an id, so the cookie notice and others can link to a section.
+const pageMarked = new Marked({
+  renderer: {
+    heading({ tokens, depth, text }) {
+      return `<h${depth} id="${slugify(text)}">${this.parser.parseInline(tokens)}</h${depth}>\n`;
+    },
+  },
+});
+
 export function getPage(slug: string): Page {
   const file = `content/pages/${slug}.md`;
   const { data, content } = matter(fs.readFileSync(path.join(CONTENT_DIR, "pages", `${slug}.md`), "utf8"));
@@ -216,7 +231,7 @@ export function getPage(slug: string): Page {
     updated,
     draft: data.draft === true,
     // Markdown comes only from our own repository (CMS commits), never from visitors
-    html: marked.parse(content, { async: false }),
+    html: pageMarked.parse(content, { async: false }),
   };
 }
 

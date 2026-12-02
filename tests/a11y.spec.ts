@@ -203,3 +203,58 @@ test("back-to-top button appears after scrolling and returns to the top", async 
   await page.getByRole("button", { name: "Przewiń na górę strony" }).click();
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
 });
+
+test.describe("cookie notice", () => {
+  // first visit: nothing stored yet (the config closes the notice for all other tests)
+  test.use({ storageState: { cookies: [], origins: [] } });
+  const notice = (page: import("@playwright/test").Page) => page.getByRole("region", { name: "Informacja o plikach cookie" });
+
+  test("shows on the first visit, passes axe, 'Rozumiem' closes it for good and no cookie is set", async ({ page, context }) => {
+    await page.goto("/");
+    await expect(notice(page)).toBeVisible();
+    await expect(notice(page)).toContainText("nie używa plików cookie");
+    const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+    const summary = results.violations.map((v) => `${v.impact} ${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`);
+    expect(summary, summary.join("\n")).toEqual([]);
+    await notice(page).getByRole("button", { name: "Rozumiem" }).click();
+    await expect(notice(page)).toBeHidden();
+    expect(await page.evaluate(() => localStorage.getItem("cookie-notice"))).toBe("1");
+    await page.reload({ waitUntil: "networkidle" });
+    await expect(notice(page)).toBeHidden();
+    await page.goto("/linki/", { waitUntil: "networkidle" });
+    await expect(notice(page)).toBeHidden();
+    expect(await context.cookies()).toEqual([]);
+  });
+
+  test("links to the cookie section of the privacy policy", async ({ page }) => {
+    await page.goto("/linki/");
+    await notice(page).getByRole("link", { name: "Więcej w polityce prywatności" }).click();
+    await expect(page).toHaveURL(/\/polityka-prywatnosci\/#pliki-cookie-i-pamiec-przegladarki$/);
+    await expect(page.locator("h2#pliki-cookie-i-pamiec-przegladarki")).toBeInViewport();
+  });
+
+  test("closing it with the keyboard moves focus to the page content", async ({ page, isMobile }) => {
+    test.skip(isMobile, "keyboard flow is checked on desktop");
+    await page.goto("/");
+    await notice(page).getByRole("button", { name: "Rozumiem" }).focus();
+    await page.keyboard.press("Enter");
+    await expect(notice(page)).toBeHidden();
+    await expect(page.locator("main#main")).toBeFocused();
+  });
+
+  test("the back-to-top button sits above the notice", async ({ page }) => {
+    await page.goto("/");
+    await expect(notice(page)).toBeVisible();
+    await page.evaluate(() => window.scrollTo(0, 2000));
+    const button = page.locator(".scroll-top");
+    await expect(button).toHaveAttribute("data-visible", "true");
+    // the notice height is measured by a ResizeObserver and the button slides in - wait until both settle
+    await expect
+      .poll(async () => {
+        const b = (await button.boundingBox())!;
+        const n = (await notice(page).boundingBox())!;
+        return n.y - (b.y + b.height);
+      })
+      .toBeGreaterThanOrEqual(0);
+  });
+});

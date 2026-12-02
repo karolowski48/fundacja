@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { nunito, oswald } from "@/app/fonts";
 import { JsonLd } from "@/components/JsonLd";
 import { Motion } from "@/components/Motion";
+import { CookieNotice } from "@/components/layout/CookieNotice";
 import { RouteScroll } from "@/components/layout/RouteScroll";
 import { settings } from "@/lib/content";
 import { organizationJsonLd } from "@/lib/seo";
@@ -49,6 +50,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         </a>
         {/* <main id="main"> comes from the route group layout: app/(site) (header + footer) or app/(links) (minimal) */}
         {children}
+        <CookieNotice />
         <RouteScroll />
         <Motion />
         <JsonLd data={organizationJsonLd()} />

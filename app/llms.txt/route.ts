@@ -8,8 +8,7 @@ export function GET() {
   const { donation, social } = settings;
   // sample cards (content/placeholders.json) are never described to AI assistants
   const animals = getAdoptionAnimals().filter((a) => !a.placeholder);
-  const found = getStatute();
-  const statute = found && !found.placeholder ? found : null;
+  const statute = getStatute();
   const lines = [
     `# ${settings.name}`,
     "",

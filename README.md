@@ -114,6 +114,5 @@ albo zmienną `NEXT_PUBLIC_SITE_URL`. Szczegóły: CLAUDE.md, sekcja 14.
 ## Przykładowe karty (placeholdery)
 
 Dopóki nie ma prawdziwych danych, strony Nasza Empatyczna Ekipa, Zwierzęta do adopcji i Partnerzy
-pokazują przykładowe karty z `content/placeholders.json` (oznaczone „Przykład”), a stopka linkuje
-przykładowy statut (`public/dokumenty/statut-przyklad.pdf`). Każda lista przełącza się sama na prawdziwe
+pokazują przykładowe karty z `content/placeholders.json` (oznaczone „Przykład”). Każda lista przełącza się sama na prawdziwe
 dane, gdy dodasz pierwszy wpis. Przed startem strony ustaw w `content/settings.json` `"showPlaceholders": false`.

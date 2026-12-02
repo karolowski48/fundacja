@@ -92,13 +92,17 @@ test.describe("home page content", () => {
     }
   });
 
-  test("footer links the statute (sample PDF until the real one arrives)", async ({ page, request }) => {
+  test("footer, /o-nas/ and /linki/ link the statute PDF", async ({ page, request }) => {
     test.skip(fixtures, "the fixture build sets its own test statute");
     await page.goto("/");
-    const link = page.locator("footer").getByRole("link", { name: /Statut fundacji \(przykład, PDF, \d+ KB\)/ });
-    await expect(link).toHaveAttribute("href", "/dokumenty/statut-przyklad.pdf");
+    const link = page.locator("footer").getByRole("link", { name: /Statut fundacji \(PDF, \d+ KB\)/ });
+    await expect(link).toHaveAttribute("href", "/dokumenty/statut.pdf");
     await expect(link).toHaveAttribute("target", "_blank");
-    const pdf = await request.get("/dokumenty/statut-przyklad.pdf");
+    await page.goto("/o-nas/");
+    await expect(page.locator("main").getByRole("link", { name: /Statut fundacji \(PDF/ })).toHaveAttribute("href", "/dokumenty/statut.pdf");
+    await page.goto("/linki/");
+    await expect(page.getByRole("link", { name: /Statut fundacji/ })).toHaveAttribute("href", "/dokumenty/statut.pdf");
+    const pdf = await request.get("/dokumenty/statut.pdf");
     expect(pdf.status()).toBe(200);
     expect(pdf.headers()["content-type"]).toContain("pdf");
   });
@@ -349,9 +353,9 @@ test.describe("sample cards (until the owner sends photos and texts)", () => {
     await expect(page.locator("main ul li a[href*='/images/fair-']")).toHaveCount(4);
   });
 
-  test("llms.txt never lists sample animals or the sample statute", async ({ request }) => {
+  test("llms.txt lists the statute and never the sample animals", async ({ request }) => {
     const text = await (await request.get("/llms.txt")).text();
     expect(text).not.toContain("przyklad-");
-    expect(text).not.toContain("statut-przyklad");
+    expect(text).toContain("/dokumenty/statut.pdf");
   });
 });

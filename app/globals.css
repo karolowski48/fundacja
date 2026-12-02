@@ -362,6 +362,26 @@ html[data-scrolled] .site-header {
   pointer-events: none;
 }
 
+/* Cookie notice (CookieNotice.tsx): slides up once; while it is open the page reserves its height,
+   so focused elements scrolled into view are not hidden behind it and the back-to-top button sits above it */
+.cookie-notice {
+  transition:
+    translate 0.5s cubic-bezier(0.25, 0.8, 0.25, 1),
+    opacity 0.5s ease;
+}
+@starting-style {
+  .cookie-notice {
+    translate: 0 1.5rem;
+    opacity: 0;
+  }
+}
+html[data-cookie-notice] {
+  scroll-padding-bottom: calc(var(--cookie-notice-h, 0px) + 1.5rem);
+}
+html[data-cookie-notice] .scroll-top {
+  bottom: calc(var(--cookie-notice-h, 0px) + 1.75rem);
+}
+
 /* Polaroids straighten up under the cursor */
 .hover-straighten {
   transition:

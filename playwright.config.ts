@@ -9,6 +9,12 @@ export default defineConfig({
     baseURL: "http://localhost:4173",
     // use the locally installed Chrome instead of downloading a bundled browser
     channel: "chrome",
+    // the cookie notice is already closed, so it never covers what a test clicks;
+    // tests of the notice itself start with empty storage (a11y.spec.ts → "cookie notice")
+    storageState: {
+      cookies: [],
+      origins: [{ origin: "http://localhost:4173", localStorage: [{ name: "cookie-notice", value: "1" }] }],
+    },
   },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"], channel: "chrome" } },

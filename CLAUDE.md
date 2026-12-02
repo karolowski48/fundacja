@@ -54,13 +54,14 @@ Etapy:
 | Instagram | https://www.instagram.com/empatia.na.dloni | od właścicielki (bez parametrów utm) |
 | TikTok | https://www.tiktok.com/@empatianadloni | od właścicielki (bez parametrów) |
 | Własny KRS / NIP / REGON fundacji | — | **DO USTALENIA** |
-| Adres siedziby / gmina działania | — | **DO USTALENIA** |
+| Siedziba (miasto) | Myślenice, gmina Myślenice, powiat myślenicki, woj. małopolskie | ze statutu (§ 1 ust. 2), 02.12.2026 |
+| Adres siedziby (ulica, kod) / gmina działania | — | **DO USTALENIA** |
 | E-mail | — | **DO USTALENIA** |
 | Domena docelowa | `https://empatianadloni.pl` (`siteUrl`), rejestrator LH.pl, DNS w Cloudflare | potwierdzone 18.11.2026 - QR: `https://empatianadloni.pl/linki/` |
 | Notka pod telefonem | „Nie zawsze mamy możliwość przyjęcia kolejnego zwierzęcia, ale zawsze staram się w jakiś sposób pomóc, doradzić lub pokierować dalej.” (`phoneNote`, dosłownie, bez poprawiania) | od właścicielki |
 | Statystyki (stan na listopad 2026) | 174 uratowane koty · ok. 160 wysterylizowanych kotów · ok. 120 historii ze szczęśliwym zakończeniem · 7 dni w tygodniu przy kociej kolonii | od właścicielki (17.11.2026) |
 | Cytat założycielki | „Zawsze chciałam zostać weterynarzem. Teraz już wiem, że nie muszę nim być, żeby ratować zwierzęta.” - Sylwia Łętocha, założycielka fundacji | od właścicielki |
-| Statut fundacji (PDF) | — (`documents.statutePdf`, plik w `public/dokumenty/`) | **DO USTALENIA** |
+| Statut fundacji (PDF) | `/dokumenty/statut.pdf` (`documents.statutePdf`) - statut z 9.08.2026, wersja BEZ danych osobowych fundatorki (`npm run statute`) | od właścicielki (02.12.2026) |
 | Formularz „Zostań wolontariuszem” (Google) | — (`content/team.json → volunteerFormUrl`) | **DO USTALENIA** |
 | Profil na RatujemyZwierzaki.pl („Wirtualna adopcja”) | — (`content/links.json`) | **DO USTALENIA** (strona w budowie) |
 
@@ -100,7 +101,13 @@ rejestrowych ani adresu.
 - Nie dodawaj zewnętrznych skryptów (Google Fonts przez `<link>`, GTM, embedy FB/IG/TikTok iframe) — psują wydajność, prywatność i a11y. Social = zwykłe linki. GSAP jest w bundlu, nie z CDN.
 - Nie używaj `next/script` ze `strategy="beforeInteractive"` do flagi `js` — w App Router jest odroczony i powoduje CLS. Flaga to zwykły `<script>` w `<head>` w `app/layout.tsx`.
 - Nie wołaj `ReactDOM.preload()` dla obrazów i nie włączaj prefetchu linków: React 19 dokleja wskazówki preload do payloadu RSC, a prefetch pobierałby obrazy hero innych stron. Linki wewnętrzne przez `AppLink` (`prefetch={false}`).
-- Nie wprowadzaj `localStorage`/cookies bez potrzeby. Żadnego banera cookies, dopóki nie ma cookies.
+- Nie wprowadzaj cookies ani `localStorage` bez potrzeby. Baner `CookieNotice` (decyzja użytkownika 02.12.2026)
+  tylko INFORMUJE - strona nie ustawia cookies, jedyny wpis w `localStorage` to `cookie-notice` (zamknięcie banera).
+  Dodanie czegokolwiek z cookies (statystyki z cookies, osadzony film, piksel) = prawdziwa zgoda przed załadowaniem
+  skryptu („Akceptuję” i „Odrzucam” tak samo widoczne), aktualizacja polityki prywatności i podbicie `VERSION`
+  w `CookieNotice.tsx`, żeby baner pokazał się wszystkim ponownie.
+- Nigdy nie publikuj ani nie commituj oryginału statutu (.docx) - zawiera PESEL i adres zamieszkania fundatorki.
+  PDF na stronę tylko przez `npm run statute -- "/ścieżka/statut.docx"` (usuwa te dane i wywala się, jeśli coś zostanie).
 - Nie twórz kolejnych stron poza listą w sekcji 7 bez pytania.
 - Nie commituj i nie pushuj bez polecenia właściciela.
 
@@ -158,7 +165,7 @@ Używaj Node 22 LTS (lokalnie działa też 24). W Cloudflare Pages ustaw zmienn�
 │   └── (etap 3) (site)/aktualnosci/page.tsx, aktualnosci/[slug]/page.tsx (generateStaticParams)
 ├── components/
 │   ├── ui/                        # ButtonLink, ExternalLink, AppLink, Container, SectionHeading, Picture, CopyField, PhoneNote, Paw, Wave, Breadcrumbs, BrandIcon, MobileSlider
-│   ├── layout/                    # SiteShell, Header, NavLinks (+ rozwijane „O fundacji”), MobileNav, Footer, PageHero, LegalPage, Logo, ScrollToTop, RouteScroll
+│   ├── layout/                    # SiteShell, Header, NavLinks (+ rozwijane „O fundacji”), MobileNav, Footer, PageHero, LegalPage, Logo, ScrollToTop, RouteScroll, CookieNotice
 │   ├── sections/                  # Hero, Stats, About, Help, Stories(+List), Donate, Faq, Partners, Contact, CtaBand
 │   ├── adoption/AdoptionBoard.tsx # filtr Wszystkie / Koty / Psy na /do-adopcji/
 │   ├── gallery/Gallery.tsx        # filtry (opcjonalne) + lightbox na <dialog>; też zdjęcia z kiermaszów
@@ -170,6 +177,7 @@ Używaj Node 22 LTS (lokalnie działa też 24). W Cloudflare Pages ustaw zmienn�
 │   ├── about.json / help.json / gallery.json   # podstrony
 │   ├── team.json                  # /nasza-ekipa/: wolontariusze, zdjęcia z kiermaszów, link do ankiety
 │   ├── adoption-page.json         # teksty /do-adopcji/
+│   ├── cookies.json               # baner cookie (tekst, link do polityki, przycisk)
 │   ├── adoption/*.md              # zwierzęta do adopcji (pliki z „_” na początku są ignorowane; _wzor.md = opis pól)
 │   ├── links.json                 # /linki/ (QR): lista linków w kolejności
 │   ├── partners.json              # /partnerzy/ (+ sekcja na /o-nas/)
@@ -200,6 +208,8 @@ Używaj Node 22 LTS (lokalnie działa też 24). W Cloudflare Pages ustaw zmienn�
 │   ├── subset-fonts.mjs           # podzbiory fontów PL
 │   ├── extract-logo.mjs           # jednorazowo: logo bez tła
 │   ├── cut-sources.mjs            # jednorazowo: pary „kiedyś/teraz” z rollupu, kafelki z kolażu
+│   ├── statute-pdf.mjs            # npm run statute: statut .docx → public/dokumenty/statut.pdf bez danych osobowych
+│   ├── qr-links.mjs               # npm run qr: kody QR do /linki/
 │   └── test-fixtures.mjs          # npm run test:fixtures: build z danymi przykładowymi → testy → build prawdziwej strony
 ├── source-images/                 # ORYGINAŁY (duże pliki właścicielki + ze zrzutki); w .gitignore poza brand/
 ├── tests/
@@ -548,8 +558,8 @@ Kolejność i `id` (nawigacja kotwicowa, `scroll-margin-top` pod sticky header):
 - Kolumny: logo + hasło; Nawigacja (wszystkie pozycje menu + „Wszystkie linki” → `/linki/`); Wesprzyj nas
   (konto, tytuł przelewu, BLIK, 1,5%); Kontakt i social. Dolna linia:
   „© {rok} Fundacja Empatia na rzecz Zwierząt” (+ KRS/NIP gdy znane), link „Polityka prywatności”,
-  „Statut fundacji (PDF, rozmiar)” w nowej karcie (gdy `settings.documents.statutePdf` jest ustawiony; do tego
-  czasu „Statut fundacji (przykład, PDF, …)” z przykładowym plikiem - placeholdery, sekcja 8),
+  „Statut fundacji (PDF, rozmiar)” w nowej karcie (`settings.documents.statutePdf`, prawdziwy statut od 02.12.2026;
+  pusty = link znika),
   „Projekt i realizacja: CtrlZ Studio” (https://ctrlzstudio.pl/, nowa karta). Bez daty aktualizacji
   i bez deklaracji dostępności (decyzja właściciela).
 
@@ -603,8 +613,20 @@ Kolejność i `id` (nawigacja kotwicowa, `scroll-margin-top` pod sticky header):
   płynne rozwijanie przez `::details-content` tam, gdzie jest wspierane.
 
 ### Podstrony prawne (etap 1, minimalne)
-- `/polityka-prywatnosci/` — RODO: administrator, cel (kontakt, darowizny), Cloudflare (hosting,
-  ewentualnie Web Analytics bez cookies), prawa osób. Treść szkicowa, oznaczona do weryfikacji.
+- `/polityka-prywatnosci/` (`content/pages/polityka-prywatnosci.md`) — przepisana 02.12.2026 tak, żeby opisywała to,
+  co strona NAPRAWDĘ robi: administrator (siedziba Myślenice), Cloudflare (hosting, logi, `cf_clearance` tylko przy
+  weryfikacji), brak cookies i zewnętrznych skryptów, `localStorage` `cookie-notice`, kontakt, darowizny (konto, BLIK,
+  zrzutka, 1,5% przez Fundację Studencką „Młodzi-Młodym”), adopcja, wolontariat (Formularze Google), zdjęcia za zgodą,
+  social (współadministrowanie z Meta), odbiorcy, USA (DPF), okresy, prawa, PUODO. Każda zmiana działania strony
+  (nowe narzędzie, formularz, analityka) = aktualizacja tej polityki i daty `updated`. Nagłówki dostają `id` ze slugów
+  (`#pliki-cookie-i-pamiec-przegladarki` - link z banera). `draft: true` (żółta notka) do czasu KRS/NIP/adresu/e-maila.
+- **Baner cookie** (`components/layout/CookieNotice.tsx`, treść `content/cookies.json`, w root layout - też na `/linki/`):
+  niemodalny `<section aria-label>` - niski pasek wzdłuż dolnej krawędzi (od 640 px w jednym wierszu z przyciskiem;
+  karta w lewym rogu zasłaniała przyciski hero przy 1280×800), „Rozumiem” zapisuje
+  `cookie-notice` w `localStorage`, fokus wraca do `#main`. W statycznym HTML go nie ma (pojawia się po hydracji,
+  `fixed` - zero CLS). Gdy jest otwarty: `scroll-padding-bottom` (fokus nie chowa się pod banerem) i przycisk „na górę”
+  nad banerem. Bez przycisku „Odrzuć”, bo nie ma czego odrzucać. Testy zaczynają z zamkniętym banerem
+  (`storageState` w `playwright.config.ts`); jego testy: `a11y.spec.ts → cookie notice`.
 - `404` — w brandzie, z linkiem do strony głównej. Globalne `app/not-found.tsx` renderuje się tylko w root
   layout, więc samo opakowuje treść w `SiteShell` (nagłówek + stopka).
 
@@ -628,8 +650,7 @@ Kolejność i `id` (nawigacja kotwicowa, `scroll-margin-top` pod sticky header):
 - **Adopcje:** nie wymyślamy zwierząt ani procedury adopcyjnej w `content/adoption/`; tylko dane od właścicielki.
 - **Placeholdery (decyzja użytkownika 18.11.2026):** dopóki prawdziwa lista jest pusta, strona pokazuje
   PRZYKŁADOWE karty z `content/placeholders.json`: 4 wolontariuszy, 4 zwierzęta (2 koty, 2 psy), 4 kafelki
-  „Logo partnera” i przykładowy statut (`public/dokumenty/statut-przyklad.pdf`, generuje
-  `scripts/placeholder-statute.mjs`). Zasady: każda karta ma widoczny znacznik „Przykład” i notkę nad listą,
+  „Logo partnera” (przykładowy statut usunięty 02.12.2026 - jest prawdziwy). Zasady: każda karta ma widoczny znacznik „Przykład” i notkę nad listą,
   zdjęcia to rysowane zastępniki (`Picture name="placeholder:person|cat|dog"`), nigdy prawdziwe zdjęcia
   zwierząt fundacji ani ludzi; kafelki partnerów nie są linkami; przykłady nie trafiają do JSON-LD ani
   `llms.txt`. Znikają same, gdy w danej liście pojawi się prawdziwy wpis. Wyłącznik: `settings.json →
@@ -986,8 +1007,7 @@ dokumentacja zaleca URL bez wersji.
 3. Preset: **Next.js (Static HTML Export)**. Build command: `npm run build`. Output: `out`.
    Env: `NODE_VERSION=22`.
 4. **Przed startem strony:** `settings.json → showPlaceholders: false` (albo uzupełnij wszystkie listy prawdziwymi
-   danymi) i usuń `public/dokumenty/statut-przyklad.pdf`, jeśli prawdziwy statut już jest. Inaczej odwiedzający
-   zobaczą karty „Przykład”.
+   danymi). Inaczej odwiedzający zobaczą karty „Przykład”.
 5. Po deployu: domena własna (CNAME), wymuszenie HTTPS, redirect `www` → bez `www` (lub odwrotnie,
    spójnie z `siteUrl`), włączyć „Always Use HTTPS".
 6. Sprawdzić `_headers` (curl -I), `robots.txt`, `sitemap.xml`, OG w debuggerze FB/LinkedIn.
@@ -1022,6 +1042,7 @@ npm run dev            # http://localhost:3000
 npm run images         # scripts/optimize-images.mjs (po dodaniu zdjęć do source-images/ i wpisu w IMAGES)
 npm run brand          # favicony, ikony, obraz OG z logo
 npm run fonts          # podzbiory fontów (po zmianie zestawu znaków)
+npm run statute -- "/ścieżka/statut.docx"   # statut → public/dokumenty/statut.pdf bez PESEL-u/adresu fundatorki
 npm run qr             # kody QR do /linki/ → print/qr/ (SVG + PNG, wersja z logo); wymaga `brew install qrencode`
 npm run lint
 npm run typecheck      # tsc --noEmit
@@ -1057,7 +1078,8 @@ trasy (404 i błędy typów w `.next/dev/types`) - zrestartuj `npm run dev`.
 
 ## 16. Otwarte pytania do właścicielki (nie blokują etapu 1 — używaj placeholderów)
 
-1. Własny numer KRS, NIP, REGON i adres siedziby fundacji (do stopki, JSON-LD, polityki prywatności).
+1. Własny numer KRS, NIP, REGON i pełny adres siedziby fundacji (do stopki, JSON-LD, polityki prywatności).
+   Miasto siedziby znamy ze statutu: Myślenice.
 2. Miejscowość / gmina, w której działacie (ważne dla SEO lokalnego: „pomoc kotom [miasto]").
 3. Adres e-mail kontaktowy i docelowa domena strony.
 4. Czy numer 724 236 270 ma być publiczny na stronie (jest w `tel:` linku, więc widoczny dla wszystkich)?
@@ -1076,7 +1098,9 @@ Z maila 17.11.2026 (strona jest gotowa na te dane, do tego czasu pokazuje stany 
 13. Adres profilu fundacji na RatujemyZwierzaki.pl („Wirtualna adopcja”) - `links.json`.
 14. Zwierzęta do adopcji: zdjęcie, imię, gatunek, płeć, wiek, status, najważniejsze informacje (zdrowie,
     charakter, z kim się dogaduje, wymagania), krótka historia. Oraz czy i jak opisać procedurę adopcji (pyt. 8).
-15. Statut fundacji w PDF (`public/dokumenty/`, `settings.json → documents.statutePdf`).
+15. ~~Statut fundacji w PDF~~ - otrzymany 02.12.2026 (statut z 9.08.2026), na stronie bez danych osobowych fundatorki.
+    Do sprawdzenia przez właścicielkę: w § 2 ust. 1 lit. f jest „akcji informatycznych” (pewnie „informacyjnych”),
+    w lit. i „wymagania poprawi” - na stronie przepisane dosłownie; poprawka tylko zmianą statutu.
 16. Logotypy partnerów (SVG albo PNG z przezroczystym tłem) z nazwą i adresem strony. (CtrlZ Studio nie jest
     partnerem na liście - decyzja 18.11.2026.)
 19. **Zdjęcia z kiermaszów z dziećmi** (`fair-malowanie-piknik`, `fair-malowanie-altana` - malowanie twarzy):
@@ -1088,7 +1112,12 @@ Z maila 17.11.2026 (strona jest gotowa na te dane, do tego czasu pokazuje stany 
 
 ---
 
-## 17. Stan projektu (18.11.2026)
+## 17. Stan projektu (02.12.2026)
+
+**02.12.2026 (niezacommitowane):** statut na stronie (`/dokumenty/statut.pdf`, stopka, `/o-nas/`, `/linki/`,
+`llms.txt`; przykładowy statut i `scripts/placeholder-statute.mjs` usunięte), baner cookie (sekcja 7, podstrony
+prawne) i polityka prywatności przepisana pod faktyczne działanie strony.
+
 
 **18.11.2026, zdjęcia z kiermaszów (niezacommitowane):** 4 zdjęcia od właścicielki (`source-images/fairs/` →
 `fair-*` w manifeście, WebP q62; mocniejsze odszumianie odrzucone - rozmywało detale) w sekcji „Z naszych

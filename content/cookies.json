@@ -1,0 +1,7 @@
+{
+  "_info": "Baner na dole strony (decyzja z 02.12.2026). Strona nie ustawia plików cookie, więc baner tylko informuje i nie pyta o zgodę. Jeśli kiedyś dojdzie narzędzie z cookies (np. statystyki z cookies albo osadzony film), baner musi zamienić się w prawdziwą zgodę: „Akceptuję” i „Odrzucam” tak samo widoczne, a skrypt ładowany dopiero po zgodzie.",
+  "label": "Informacja o plikach cookie",
+  "text": "Ta strona nie używa plików cookie do śledzenia, reklam ani statystyk, więc nie musisz niczego akceptować.",
+  "link": { "href": "/polityka-prywatnosci/#pliki-cookie-i-pamiec-przegladarki", "label": "Więcej w polityce prywatności" },
+  "accept": "Rozumiem"
+}
