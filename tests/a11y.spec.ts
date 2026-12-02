@@ -1,7 +1,14 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import fs from "node:fs";
 
-const pages = ["/", "/o-nas/", "/jak-pomagamy/", "/galeria/", "/do-adopcji/", "/nasza-ekipa/", "/partnerzy/", "/linki/", "/polityka-prywatnosci/", "/nie-ma-takiej-strony/"];
+const fixtures = process.env.CONTENT_FIXTURES === "1";
+// Switched off for now in content/settings.json; the fixture build keeps both on (lib/content.ts).
+const settings = JSON.parse(fs.readFileSync("content/settings.json", "utf8")) as { showPrivacyPolicy: boolean; showCookieNotice: boolean };
+const policyOn = fixtures || settings.showPrivacyPolicy;
+const noticeOn = fixtures || settings.showCookieNotice;
+
+const pages = ["/", "/o-nas/", "/jak-pomagamy/", "/galeria/", "/do-adopcji/", "/nasza-ekipa/", "/partnerzy/", "/linki/", ...(policyOn ? ["/polityka-prywatnosci/"] : []), "/nie-ma-takiej-strony/"];
 
 test.use({ reducedMotion: "reduce" });
 
@@ -205,6 +212,7 @@ test("back-to-top button appears after scrolling and returns to the top", async 
 });
 
 test.describe("cookie notice", () => {
+  test.skip(!noticeOn, "switched off: settings.json → showCookieNotice");
   // first visit: nothing stored yet (the config closes the notice for all other tests)
   test.use({ storageState: { cookies: [], origins: [] } });
   const notice = (page: import("@playwright/test").Page) => page.getByRole("region", { name: "Informacja o plikach cookie" });
@@ -227,6 +235,7 @@ test.describe("cookie notice", () => {
   });
 
   test("links to the cookie section of the privacy policy", async ({ page }) => {
+    test.skip(!policyOn, "switched off: settings.json → showPrivacyPolicy");
     await page.goto("/linki/");
     await notice(page).getByRole("link", { name: "Więcej w polityce prywatności" }).click();
     await expect(page).toHaveURL(/\/polityka-prywatnosci\/#pliki-cookie-i-pamiec-przegladarki$/);

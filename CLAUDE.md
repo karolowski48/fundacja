@@ -210,6 +210,7 @@ Używaj Node 22 LTS (lokalnie działa też 24). W Cloudflare Pages ustaw zmienn�
 │   ├── cut-sources.mjs            # jednorazowo: pary „kiedyś/teraz” z rollupu, kafelki z kolażu
 │   ├── statute-pdf.mjs            # npm run statute: statut .docx → public/dokumenty/statut.pdf bez danych osobowych
 │   ├── qr-links.mjs               # npm run qr: kody QR do /linki/
+│   ├── drop-hidden-pages.mjs      # po next build: usuwa z out/ strony wyłączone w settings.json (prawdziwe 404)
 │   └── test-fixtures.mjs          # npm run test:fixtures: build z danymi przykładowymi → testy → build prawdziwej strony
 ├── source-images/                 # ORYGINAŁY (duże pliki właścicielki + ze zrzutki); w .gitignore poza brand/
 ├── tests/
@@ -613,6 +614,13 @@ Kolejność i `id` (nawigacja kotwicowa, `scroll-margin-top` pod sticky header):
   płynne rozwijanie przez `::details-content` tam, gdzie jest wspierane.
 
 ### Podstrony prawne (etap 1, minimalne)
+**Polityka prywatności i baner cookie są na razie WYŁĄCZONE** (decyzja użytkownika 02.12.2026, „usuń na razie z produkcji”):
+`settings.json → showPrivacyPolicy: false` i `showCookieNotice: false` (`lib/content.ts → privacyPolicyOn`/`cookieNoticeOn`).
+Wyłączona polityka = strona się nie generuje (`notFound()` + `scripts/drop-hidden-pages.mjs` po `next build` kasuje
+`out/polityka-prywatnosci/`, więc adres zwraca prawdziwe 404), znikają linki w stopce, na `/linki/`, w sitemap,
+`llms.txt` i w banerze. Wyłączony baner = nie renderuje się wcale. Treść i kod zostają - przywrócenie to zmiana obu
+flag na `true` i deploy. Build z `CONTENT_FIXTURES=1` trzyma oba włączone, więc `npm run test:fixtures` dalej je testuje;
+`features.spec.ts → switched off` sprawdza stan wyłączony (404, brak linków, brak banera).
 - `/polityka-prywatnosci/` (`content/pages/polityka-prywatnosci.md`) — przepisana 02.12.2026 tak, żeby opisywała to,
   co strona NAPRAWDĘ robi: administrator (siedziba Myślenice), Cloudflare (hosting, logi, `cf_clearance` tylko przy
   weryfikacji), brak cookies i zewnętrznych skryptów, `localStorage` `cookie-notice`, kontakt, darowizny (konto, BLIK,
@@ -1007,7 +1015,8 @@ dokumentacja zaleca URL bez wersji.
 3. Preset: **Next.js (Static HTML Export)**. Build command: `npm run build`. Output: `out`.
    Env: `NODE_VERSION=22`.
 4. **Przed startem strony:** `settings.json → showPlaceholders: false` (albo uzupełnij wszystkie listy prawdziwymi
-   danymi). Inaczej odwiedzający zobaczą karty „Przykład”.
+   danymi). Inaczej odwiedzający zobaczą karty „Przykład”. Zapytaj też o `showPrivacyPolicy` / `showCookieNotice`
+   (wyłączone 02.12.2026, sekcja 7 - podstrony prawne).
 5. Po deployu: domena własna (CNAME), wymuszenie HTTPS, redirect `www` → bez `www` (lub odwrotnie,
    spójnie z `siteUrl`), włączyć „Always Use HTTPS".
 6. Sprawdzić `_headers` (curl -I), `robots.txt`, `sitemap.xml`, OG w debuggerze FB/LinkedIn.
@@ -1046,7 +1055,7 @@ npm run statute -- "/ścieżka/statut.docx"   # statut → public/dokumenty/stat
 npm run qr             # kody QR do /linki/ → print/qr/ (SVG + PNG, wersja z logo); wymaga `brew install qrencode`
 npm run lint
 npm run typecheck      # tsc --noEmit
-npm run build          # next build → out/
+npm run build          # next build → out/ (+ drop-hidden-pages: usuwa strony wyłączone w settings.json)
 npm run preview        # serve out na :4173 (test static exportu — ZAWSZE przed oddaniem)
 npm run test:a11y      # Playwright (lokalny Chrome) + axe na wszystkich stronach; sam startuje serwer na out/
 npm run test:fixtures  # build z FIKCYJNYMI danymi (tests/fixtures) → testy wypełnionych układów → build prawdziwej strony
@@ -1113,6 +1122,9 @@ Z maila 17.11.2026 (strona jest gotowa na te dane, do tego czasu pokazuje stany 
 ---
 
 ## 17. Stan projektu (02.12.2026)
+
+**02.12.2026, później:** polityka prywatności i baner cookie wyłączone flagami w `settings.json` (sekcja 7,
+podstrony prawne) - na prośbę użytkownika, „na razie”.
 
 **02.12.2026 (niezacommitowane):** statut na stronie (`/dokumenty/statut.pdf`, stopka, `/o-nas/`, `/linki/`,
 `llms.txt`; przykładowy statut i `scripts/placeholder-statute.mjs` usunięte), baner cookie (sekcja 7, podstrony

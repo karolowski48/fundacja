@@ -35,6 +35,16 @@ const useFixtures = process.env.CONTENT_FIXTURES === "1";
 export const placeholdersOn = !useFixtures && settingsJson.showPlaceholders === true;
 export const placeholderNotes = placeholdersJson.notes;
 
+/**
+ * The privacy policy (/polityka-prywatnosci/) and the cookie notice are switched off for now
+ * (owner's decision 02.12.2026): settings.json → showPrivacyPolicy / showCookieNotice. Off = the page is
+ * not generated (404) and every link to it disappears (footer, /linki/, sitemap, llms.txt, cookie notice).
+ * The fixture build keeps both on, so `npm run test:fixtures` still tests them before they come back.
+ */
+export const privacyPolicyOn = useFixtures || settingsJson.showPrivacyPolicy === true;
+export const cookieNoticeOn = useFixtures || settingsJson.showCookieNotice === true;
+export const privacyPolicyPath = "/polityka-prywatnosci/";
+
 export const settings = settingsJson;
 export const home = homeJson;
 export const about = aboutJson;

@@ -34,7 +34,8 @@ function subscribe(onChange: () => void) {
   };
 }
 
-export function CookieNotice() {
+/** `policyLink`: false while the privacy policy is switched off (settings.json → showPrivacyPolicy). */
+export function CookieNotice({ policyLink }: { policyLink: boolean }) {
   // server and first client render: closed → nothing in the static HTML, no hydration mismatch
   const closed = useSyncExternalStore(subscribe, isClosed, () => true);
   const ref = useRef<HTMLElement>(null);
@@ -81,10 +82,15 @@ export function CookieNotice() {
         <p className="flex flex-1 gap-3 text-[0.9375rem] leading-snug">
           <Cookie aria-hidden="true" className="mt-0.5 size-6 shrink-0 text-sun-400" />
           <span>
-            {notice.text}{" "}
-            <Link href={notice.link.href} className="font-bold text-cream-50 underline underline-offset-4 hover:text-sun-400">
-              {notice.link.label}
-            </Link>
+            {notice.text}
+            {policyLink && (
+              <>
+                {" "}
+                <Link href={notice.link.href} className="font-bold text-cream-50 underline underline-offset-4 hover:text-sun-400">
+                  {notice.link.label}
+                </Link>
+              </>
+            )}
           </span>
         </p>
         <button

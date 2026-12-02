@@ -2,7 +2,7 @@ import { AppLink as Link } from "@/components/ui/AppLink";
 import { LogoImage } from "@/components/layout/Logo";
 import { BrandIcon } from "@/components/ui/BrandIcon";
 import { ExternalLink } from "@/components/ui/ExternalLink";
-import { getStatute, settings } from "@/lib/content";
+import { getStatute, privacyPolicyOn, privacyPolicyPath, settings } from "@/lib/content";
 import { buildDate, flatNavItems, linksPagePath, telHref } from "@/lib/site";
 
 const headingClass = "font-display text-sm font-semibold uppercase tracking-[0.16em] text-sun-400";
@@ -107,11 +107,13 @@ export function Footer() {
             {settings.nip && <> · NIP {settings.nip}</>}
           </p>
           <ul className="flex flex-wrap gap-x-6 gap-y-2">
-            <li>
-              <Link href="/polityka-prywatnosci/" className={linkClass}>
-                Polityka prywatności
-              </Link>
-            </li>
+            {privacyPolicyOn && (
+              <li>
+                <Link href={privacyPolicyPath} className={linkClass}>
+                  Polityka prywatności
+                </Link>
+              </li>
+            )}
             {statute && (
               <li>
                 <ExternalLink href={statute.href} className={linkClass}>

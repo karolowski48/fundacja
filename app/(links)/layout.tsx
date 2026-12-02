@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { AppLink as Link } from "@/components/ui/AppLink";
-import { settings } from "@/lib/content";
+import { privacyPolicyOn, privacyPolicyPath, settings } from "@/lib/content";
 import { buildDate } from "@/lib/site";
 
 // Minimal "link in bio" layout for the QR code page: no site header, menu or big footer -
@@ -20,11 +20,13 @@ export default function LinksLayout({ children }: { children: ReactNode }) {
         <p>
           © {buildDate.getFullYear()} {settings.name}
         </p>
-        <p className="mt-2">
-          <Link href="/polityka-prywatnosci/" className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-sun-400">
-            Polityka prywatności
-          </Link>
-        </p>
+        {privacyPolicyOn && (
+          <p className="mt-2">
+            <Link href={privacyPolicyPath} className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-sun-400">
+              Polityka prywatności
+            </Link>
+          </p>
+        )}
       </footer>
     </div>
   );

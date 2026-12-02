@@ -2,8 +2,13 @@
 // new pages (/nasza-ekipa/, /do-adopcji/, /linki/), partners, statute and the grouped desktop menu.
 // Pages with sample data are checked by tests/fixtures.spec.ts (npm run test:fixtures).
 import { expect, test, type Page } from "@playwright/test";
+import fs from "node:fs";
 
 const fixtures = process.env.CONTENT_FIXTURES === "1";
+// Switched off for now in content/settings.json; the fixture build keeps both on (lib/content.ts).
+const settings = JSON.parse(fs.readFileSync("content/settings.json", "utf8")) as { showPrivacyPolicy: boolean; showCookieNotice: boolean };
+const policyOn = fixtures || settings.showPrivacyPolicy;
+const noticeOn = fixtures || settings.showCookieNotice;
 
 test.use({ reducedMotion: "reduce" });
 
@@ -240,6 +245,29 @@ test.describe("navigation", () => {
   });
 });
 
+test.describe("privacy policy and cookie notice switched off (settings.json, 02.12.2026)", () => {
+  // first visit: nothing stored, so the notice would show if it were on
+  test.use({ storageState: { cookies: [], origins: [] } });
+
+  test("the privacy policy is a real 404 and nothing links to it", async ({ page, request }) => {
+    test.skip(policyOn, "switched on");
+    expect((await request.get("/polityka-prywatnosci/")).status()).toBe(404);
+    for (const path of ["/", "/o-nas/", "/linki/"]) {
+      await page.goto(path);
+      await expect(page.locator("a[href*='polityka-prywatnosci']"), path).toHaveCount(0);
+    }
+    expect(await (await request.get("/sitemap.xml")).text()).not.toContain("polityka-prywatnosci");
+    expect(await (await request.get("/llms.txt")).text()).not.toContain("polityka-prywatnosci");
+  });
+
+  test("no cookie notice on the first visit", async ({ page }) => {
+    test.skip(noticeOn, "switched on");
+    await page.goto("/", { waitUntil: "networkidle" });
+    await expect(page.getByRole("region", { name: "Informacja o plikach cookie" })).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.hasAttribute("data-cookie-notice"))).toBe(false);
+  });
+});
+
 test.describe("/linki/ (QR code page)", () => {
   test("minimal layout: no site header or menu, logo and name on top", async ({ page }) => {
     await page.goto("/linki/");
@@ -298,7 +326,7 @@ test.describe("/linki/ (QR code page)", () => {
 
 test("no horizontal scroll on any page at 320 and 375 px (reflow, WCAG 1.4.10)", async ({ page, isMobile }) => {
   test.skip(!isMobile, "phone widths");
-  const paths = ["/", "/o-nas/", "/jak-pomagamy/", "/galeria/", "/do-adopcji/", "/nasza-ekipa/", "/partnerzy/", "/linki/", "/polityka-prywatnosci/"];
+  const paths = ["/", "/o-nas/", "/jak-pomagamy/", "/galeria/", "/do-adopcji/", "/nasza-ekipa/", "/partnerzy/", "/linki/", ...(policyOn ? ["/polityka-prywatnosci/"] : [])];
   for (const width of [320, 375]) {
     await page.setViewportSize({ width, height: 800 });
     for (const path of paths) {

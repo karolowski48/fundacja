@@ -6,6 +6,8 @@
   "founder": "Sylwia Łętocha",
   "siteUrl": "https://empatianadloni.pl",
   "showPlaceholders": true,
+  "showPrivacyPolicy": false,
+  "showCookieNotice": false,
   "phone": "724 236 270",
   "phoneNote": "Nie zawsze mamy możliwość przyjęcia kolejnego zwierzęcia, ale zawsze staram się w jakiś sposób pomóc, doradzić lub pokierować dalej.",
   "email": "",

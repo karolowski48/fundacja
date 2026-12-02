@@ -5,7 +5,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { Motion } from "@/components/Motion";
 import { CookieNotice } from "@/components/layout/CookieNotice";
 import { RouteScroll } from "@/components/layout/RouteScroll";
-import { settings } from "@/lib/content";
+import { cookieNoticeOn, privacyPolicyOn, settings } from "@/lib/content";
 import { organizationJsonLd } from "@/lib/seo";
 import { isPreview, siteUrl } from "@/lib/site";
 import "./globals.css";
@@ -50,7 +50,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         </a>
         {/* <main id="main"> comes from the route group layout: app/(site) (header + footer) or app/(links) (minimal) */}
         {children}
-        <CookieNotice />
+        {/* both switched off for now: settings.json → showCookieNotice / showPrivacyPolicy */}
+        {cookieNoticeOn && <CookieNotice policyLink={privacyPolicyOn} />}
         <RouteScroll />
         <Motion />
         <JsonLd data={organizationJsonLd()} />

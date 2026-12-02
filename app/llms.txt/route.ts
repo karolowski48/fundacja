@@ -1,4 +1,4 @@
-import { about, adoptionPage, faq, getAdoptionAnimals, getStatute, helpPage, partners, settings, team } from "@/lib/content";
+import { about, adoptionPage, faq, getAdoptionAnimals, getStatute, helpPage, partners, privacyPolicyOn, privacyPolicyPath, settings, team } from "@/lib/content";
 import { absoluteUrl, linksPagePath } from "@/lib/site";
 
 export const dynamic = "force-static";
@@ -37,7 +37,7 @@ export function GET() {
     `- [Nasi partnerzy](${absoluteUrl("/partnerzy/")}): ${partners.seo.description}`,
     `- [Wszystkie linki](${absoluteUrl(linksPagePath)}): Facebook, Instagram, zrzutka, wolontariat, dane do wpłat`,
     ...(statute ? [`- [${statute.label}](${absoluteUrl(statute.href)})`] : []),
-    `- [Polityka prywatności](${absoluteUrl("/polityka-prywatnosci/")})`,
+    ...(privacyPolicyOn ? [`- [Polityka prywatności](${absoluteUrl(privacyPolicyPath)})`] : []),
     "",
     ...(animals.length > 0
       ? ["## Zwierzęta do adopcji", ...animals.map((a) => `- ${a.name} (${a.species}${a.age ? `, ${a.age}` : ""}): ${a.status} - ${absoluteUrl(`/do-adopcji/#${a.slug}`)}`), ""]

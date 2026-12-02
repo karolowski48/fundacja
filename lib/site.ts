@@ -1,4 +1,4 @@
-import { settings } from "@/lib/content";
+import { privacyPolicyOn, privacyPolicyPath, settings } from "@/lib/content";
 
 /** Public origin of the site. Override with NEXT_PUBLIC_SITE_URL until the final domain is set. */
 export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? settings.siteUrl).replace(/\/$/, "");
@@ -60,5 +60,5 @@ export const pages = [
   { path: "/galeria/", name: "Galeria", priority: 0.6 },
   { path: "/partnerzy/", name: "Nasi partnerzy", priority: 0.5 },
   { path: linksPagePath, name: "Wszystkie linki", priority: 0.5 },
-  { path: "/polityka-prywatnosci/", name: "Polityka prywatności", priority: 0.2 },
-] as const;
+  ...(privacyPolicyOn ? [{ path: privacyPolicyPath, name: "Polityka prywatności", priority: 0.2 }] : []),
+];

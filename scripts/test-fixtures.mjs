@@ -11,5 +11,5 @@ let status = run("npx", ["next", "build"], fixtures);
 if (status === 0) status = run("npx", ["playwright", "test", "tests/fixtures.spec.ts", "tests/features.spec.ts", "tests/a11y.spec.ts"], fixtures);
 
 console.log("\nRebuilding the real site (without sample data)...");
-const rebuild = run("npx", ["next", "build"]);
+const rebuild = run("npm", ["run", "build"]);
 process.exit(status || rebuild);
